@@ -643,6 +643,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_WORLD_STATE, "SELECT Id, Data FROM world_state", CONNECTION_SYNCH);
     PrepareStatement(CHAR_REP_WORLD_STATE, "REPLACE INTO world_state (Id, Data) VALUES(?, ?)", CONNECTION_ASYNC);
 
+    // Custom: .node, player reports of broken gathering nodes
+    PrepareStatement(CHAR_INS_NODE_REPORT, "INSERT INTO node_report (reporter, map, zone, area, phase, pos_x, pos_y, pos_z, go_guid, go_entry, go_x, go_y, go_z, note) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_ASYNC);
+
     // CHAR_NO_OP_PROVIDE_REALM_CONTEXT is a no-op query that accepts a single parameter: the realm ID.
     // This query is used specifically in cross-realm scenarios when the database transaction
     // lacks sufficient context to determine which realm's database the query should target.
