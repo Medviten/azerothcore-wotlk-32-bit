@@ -80,6 +80,11 @@ struct npc_pet_dk_ebon_gargoyle : ScriptedAI
         _targetGUID.Clear();
     }
 
+    // Custom: the gargoyle never aggroes on its own. When its gazed target dies while it is still engaged,
+    // UpdateVictimWithGaze sets it aggressive, so it attacked every hostile creature in aggro range and pulled extra
+    // mobs. It still attacks the death knight's target and whatever is already fighting it.
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+
     void MovementInform(uint32 type, uint32 point) override
     {
         if (type == POINT_MOTION_TYPE && point == 1)
@@ -143,7 +148,10 @@ struct npc_pet_dk_ebon_gargoyle : ScriptedAI
         if (owner && owner->IsPlayer() && (!me->GetVictim() || me->GetVictim()->IsImmunedToSpell(sSpellMgr->GetSpellInfo(SPELL_GARGOYLE_STRIKE)) || !me->IsValidAttackTarget(me->GetVictim()) || !owner->CanSeeOrDetect(me->GetVictim())))
         {
             Unit* selection = owner->ToPlayer()->GetSelectedUnit();
-            if (selection && selection != me->GetVictim() && me->IsValidAttackTarget(selection))
+            // Custom: only switch to the death knight's selection once the death knight is fighting it; a mob merely
+            // clicked on (not attacked) no longer gets the gargoyle flown at it.
+            if (selection && selection != me->GetVictim() && me->IsValidAttackTarget(selection) &&
+                (selection == owner->GetVictim() || selection->IsInCombatWith(owner)))
             {
                 me->GetMotionMaster()->Clear(false);
                 SetGazeOn(selection);
